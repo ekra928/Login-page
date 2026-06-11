@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic Heart Animation | Code Tutorial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a0a 50%, #0a0a0a 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease;
+        }
+
+        .cursor-heart {
+            position: absolute;
+            font-size: 16px;
+            color: #ff0040;
+            text-shadow: 0 0 10px #ff0040, 0 0 20px #ff0040, 0 0 30px #ff0060;
+            animation: cursorHeartFade 1s ease-out forwards;
+        }
+
+        @keyframes cursorHeartFade {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.5) translateY(-20px);
+            }
+        }
+
+        /* Matrix Rain Canvas */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.15;
+            z-index: 1;
+        }
+
+        /* Code Lines Background */
+        .code-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            color: rgba(255, 100, 150, 0.1);
+            font-size: 12px;
+            line-height: 1.6;
+            overflow: hidden;
+            z-index: 2;
+            pointer-events: none;
+            white-space: pre;
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            z-index: 10;
+        }
+
+        /* Glowing Heart */
+        .heart-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .heart {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            animation: heartbeat 1.2s ease-in-out infinite;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 160px;
+            background: linear-gradient(135deg, #ff0040 0%, #ff4080 50%, #ff0040 100%);
+            border-radius: 100px 100px 0 0;
+            box-shadow: 
+                0 0 20px rgba(255, 0, 64, 0.8),
+                0 0 40px rgba(255, 0, 64, 0.6),
+                0 0 60px rgba(255, 0, 64, 0.4),
+                0 0 80px rgba(255, 0, 64, 0.2),
+                inset 0 0 30px rgba(255, 100, 150, 0.5);
+        }
+
+        .heart::before {
+            left: 100px;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+
+        .heart::after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            10% {
+                transform: scale(1.1);
+            }
+            20% {
+                transform: scale(1);
+            }
+            30% {
+                transform: scale(1.1);
+            }
+            40%, 100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Heart Glow Effect */
+        .heart-glow {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255, 0, 64, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: glowPulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.8;
+            }
+        }
+
+        /* Floating Hearts Particles */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            font-size: 20px;
+            color: #ff0040;
+            text-shadow: 0 0 10px #ff0040, 0 0 20px #ff0060;
+            animation: floatUp linear forwards;
+            opacity: 0.8;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-120vh) rotate(360deg) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Title Text */
+        .title {
+            position: absolute;
+            top: 10%;
+            text-align: center;
+            z-index: 20;
+            color: #fff;
+        }
+
+        .title h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #ff0040, #ff4080, #ff0040);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 0, 64, 0.5);
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        .title p {
+            font-size: 0.9rem;
+            color: rgba(255, 100, 150, 0.6);
+            letter-spacing: 4px;
+            margin-top: 10px;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% {
+                filter: brightness(1);
+            }
+            50% {
+                filter: brightness(1.3);
+            }
+        }
+
+        /* Code Snippet Overlay */
+        .code-snippet {
+            position: absolute;
+            bottom: 10%;
+            left: 5%;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 0, 64, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 12px;
+            color: #ff4080;
+            z-index: 20;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(255, 0, 64, 0.2);
+        }
+
+        .code-snippet .keyword {
+            color: #ff0040;
+        }
+
+        .code-snippet .string {
+            color: #ff80a0;
+        }
+
+        .code-snippet .comment {
+            color: rgba(255, 100, 150, 0.5);
+        }
+
+        /* Camera Movement Effect */
+        .camera-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            animation: cameraMove 10s ease-in-out infinite;
+        }
+
+        @keyframes cameraMove {
+            0%, 100% {
+                transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+            }
+            25% {
+                transform: perspective(1000px) rotateX(2deg) rotateY(-2deg);
+            }
+            50% {
+                transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+            }
+            75% {
+                transform: perspective(1000px) rotateX(-2deg) rotateY(2deg);
+            }
+        }
+
+        /* Sparkles */
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #fff, 0 0 20px #ff0040;
+            animation: sparkleAnim 2s ease-in-out infinite;
+        }
+
+        @keyframes sparkleAnim {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+
+    <!-- Matrix Rain Background -->
+    <canvas id="matrix-canvas"></canvas>
+
+    <!-- Code Background -->
+    <div class="code-background" id="code-bg"></div>
+
+    <!-- Floating Hearts Container -->
+    <div class="floating-hearts" id="floating-hearts"></div>
+
+    <!-- Camera Effect -->
+    <div class="camera-effect"></div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="title">
+            <h1>Love Code</h1>
+            <p>CSS & JavaScript Animation</p>
+        </div>
+
+        <div class="heart-container">
+            <div class="heart-glow"></div>
+            <div class="heart"></div>
+        </div>
+
+        <div class="code-snippet">
+            <span class="comment">// Create glowing heart effect</span><br>
+            <span class="keyword">const</span> heart = document.<span class="keyword">querySelector</span>(<span class="string">'.heart'</span>);<br>
+            heart.style.boxShadow = <span class="string">'0 0 60px #ff0040'</span>;<br>
+            <br>
+            <span class="comment">// Animate with CSS keyframes</span><br>
+            <span class="keyword">@keyframes</span> heartbeat {<br>
+            &nbsp;&nbsp;<span class="keyword">0%</span> { transform: <span class="keyword">scale</span>(<span class="string">1</span>); }<br>
+            &nbsp;&nbsp;<span class="keyword">50%</span> { transform: <span class="keyword">scale</span>(<span class="string">1.1</span>); }<br>
+            }
+        </div>
+    </div>
+
+    <script>
+        // Matrix Rain Effect
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
+        const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const nums = '0123456789';
+        const alphabet = katakana + latin + nums;
+
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(10, 10, 10, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#ff0040';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 50);
+
+        // Code Background
+        const codeLines = `function createHeart() {
+  const heart = document.createElement('div');
+  heart.classList.add('heart');
+  heart.innerHTML = '❤️';
+  return heart;
+}
+
+class Particle {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.velocity = {
+      x: (Math.random() - 0.5) * 2,
+      y: (Math.random() - 0.5) * 2
+    };
+    this.alpha = 1;
+  }
+
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff0040';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  update() {
+    this.x += this.velocity.x;
+    this.y += this.velocity.y;
+    this.alpha -= 0.01;
+  }
+}
+
+// CSS Heart Animation
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+// Neon Glow Effect
+.neon {
+  text-shadow: 
+    0 0 5px #fff,
+    0 0 10px #fff,
+    0 0 20px #ff0040,
+    0 0 40px #ff0040;
+}
+
+// Particle System
+const particles = [];
+function animate() {
+  requestAnimationFrame(animate);
+  particles.forEach((p, index) => {
+    p.update();
+    p.draw();
+    if (p.alpha <= 0) particles.splice(index, 1);
+  });
+}`;
+
+        const codeBg = document.getElementById('code-bg');
+        codeBg.textContent = codeLines;
+
+        // Floating Hearts
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = '❤';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            
+            document.getElementById('floating-hearts').appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 7000);
+        }
+
+        setInterval(createFloatingHeart, 300);
+
+        // Custom Cursor with Heart Trail
+        const cursor = document.getElementById('cursor');
+        let lastX = 0;
+        let lastY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+
+            const distance = Math.sqrt(
+                Math.pow(e.clientX - lastX, 2) + Math.pow(e.clientY - lastY, 2)
+            );
+
+            if (distance > 20) {
+                createCursorHeart(e.clientX, e.clientY);
+                lastX = e.clientX;
+                lastY = e.clientY;
+            }
+        });
+
+        function createCursorHeart(x, y) {
+            const heart = document.createElement('div');
+            heart.classList.add('cursor-heart');
+            heart.innerHTML = '❤';
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+            
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 1000);
+        }
+
+        // Sparkles around the heart
+        function createSparkle() {
+            const heartContainer = document.querySelector('.heart-container');
+            const sparkle = document.createElement('div');
+            sparkle.classList.add('sparkle');
+            
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 100 + Math.random() * 50;
+            const x = Math.cos(angle) * radius + 150;
+            const y = Math.sin(angle) * radius + 150;
+            
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            sparkle.style.animationDelay = Math.random() * 0.5 + 's';
+            
+            heartContainer.appendChild(sparkle);
+
+            setTimeout(() => {
+                sparkle.remove();
+            }, 2000);
+        }
+
+        setInterval(createSparkle, 200);
+
+        // Window Resize Handler
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Hide default cursor
+        document.body.style.cursor = 'none';
+    </script>
+</body>
+</html>
